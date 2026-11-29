@@ -69,3 +69,12 @@ export async function cacheRemember<T>(
   await cacheSet(key, fresh, ttlSeconds);
   return { value: fresh, hit: false };
 }
+
+/**
+ * Checks whether a key currently exists in Redis.
+ */
+export async function cacheExists(key: string): Promise<boolean> {
+  const redis = await ensureRedisConnected();
+  const count = await redis.exists(key);
+  return count > 0;
+}
