@@ -50,7 +50,7 @@ const FALLBACK_ITEMS: LearningItem[] = [
 ];
 
 /**
- * Fetches learning items from PostgreSQL if reachable, or returns starter template items.
+ * Fetches learning items from PostgreSQL if reachable, or returns starter template items.ttp://localhost:3000
  */
 export async function getStarterLearningItems(): Promise<{
   items: LearningItem[];
