@@ -1,9 +1,28 @@
 import type { NextConfig } from "next";
 
+const backendApiUrl = process.env.BACKEND_API_URL?.trim().replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["pg", "ioredis"],
+  async rewrites() {
+    if (!backendApiUrl) {
+      return { beforeFiles: [], afterFiles: [], fallback: [] };
+    }
+
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backendApiUrl}/api/:path*`,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {

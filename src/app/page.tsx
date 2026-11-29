@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { SessionTester } from "@/components/session/SessionTester";
 import {
   Badge,
@@ -10,17 +11,38 @@ import {
 } from "@/components/ui";
 import { XmlDomTree } from "@/components/xml/XmlDomTree";
 import { XmlLiveFetcher } from "@/components/xml/XmlLiveFetcher";
-import { getEnvConfigStatus } from "@/lib/env";
+import { getEnv, getEnvConfigStatus } from "@/lib/env";
 import { getCurrentSession } from "@/lib/redis";
 import {
   buildLearningXmlTree,
   getStarterLearningItems,
   getSystemHealthReport,
 } from "@/lib/services/learning.service";
-import type { ServiceState } from "@/lib/types/common";
-import { buildXmlDocument } from "@/lib/xml";
+import type {
+  ApiSuccessResponse,
+  LearningItem,
+  ServiceState,
+  SessionData,
+  SystemHealthReport,
+} from "@/lib/types/common";
+import { buildXmlDocument, type XmlElementNode } from "@/lib/xml";
 
 export const dynamic = "force-dynamic";
+
+interface WorkspacePayload {
+  health: SystemHealthReport;
+  session: SessionData | null;
+  itemsResult: {
+    items: LearningItem[];
+    source: "postgres" | "fallback";
+  };
+  envStatus: {
+    postgresConfigured: boolean;
+    redisConfigured: boolean;
+    sessionSecretStrong: boolean;
+  };
+  xmlTree: XmlElementNode;
+}
 
 function stateToTone(state: ServiceState): BadgeTone {
   if (state === "up") return "success";
@@ -28,19 +50,57 @@ function stateToTone(state: ServiceState): BadgeTone {
   return "error";
 }
 
-export default async function HomePage() {
+async function loadWorkspaceData(): Promise<WorkspacePayload> {
+  const env = getEnv();
+  const backendBaseUrl = env.BACKEND_API_URL?.replace(/\/+$/, "");
+
+  if (backendBaseUrl) {
+    const incomingHeaders = await headers();
+    const cookieHeader = incomingHeaders.get("cookie");
+
+    try {
+      const response = await fetch(`${backendBaseUrl}/api/workspace`, {
+        cache: "no-store",
+        headers: cookieHeader ? { cookie: cookieHeader } : undefined,
+      });
+
+      if (response.ok) {
+        const json =
+          (await response.json()) as ApiSuccessResponse<WorkspacePayload>;
+        if (json.ok) {
+          return json.data;
+        }
+      }
+    } catch {
+      // Fall back to degraded local status if backend container is unreachable.
+    }
+  }
+
   const [health, session, itemsResult] = await Promise.all([
     getSystemHealthReport(),
     getCurrentSession(),
     getStarterLearningItems(),
   ]);
 
-  const envStatus = getEnvConfigStatus();
   const xmlTree = buildLearningXmlTree({
     items: itemsResult.items,
     source: itemsResult.source,
     sessionUser: session?.userLabel ?? null,
   });
+
+  return {
+    health,
+    session,
+    itemsResult,
+    envStatus: getEnvConfigStatus(),
+    xmlTree,
+  };
+}
+
+export default async function HomePage() {
+  const env = getEnv();
+  const { health, session, itemsResult, envStatus, xmlTree } =
+    await loadWorkspaceData();
   const xmlString = buildXmlDocument(xmlTree);
 
   return (
@@ -51,8 +111,8 @@ export default async function HomePage() {
             Next.js Full-Stack Starter
           </h1>
           <p className="text-sm text-slate-600">
-            Server-side rendered workspace with reusable PostgreSQL pool, Redis
-            client, session store, and XML DOM utilities.
+            Server-side rendered workspace ({env.APP_ROLE} mode) with reusable
+            PostgreSQL pool, Redis client, session store, and XML DOM utilities.
           </p>
         </div>
         <Badge tone={health.status === "healthy" ? "success" : "warning"}>

@@ -17,7 +17,9 @@ const optionalNonEmptyString = z
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_NAME: z.string().trim().min(1).default("Next.js Postgres Redis Template"),
+  APP_ROLE: z.enum(["fullstack", "frontend", "backend"]).default("fullstack"),
   APP_URL: z.string().trim().min(1).default("http://localhost:3000"),
+  BACKEND_API_URL: optionalNonEmptyString,
   PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 
