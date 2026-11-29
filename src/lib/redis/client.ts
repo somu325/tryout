@@ -108,3 +108,10 @@ export async function checkRedisHealth(): Promise<ServiceHealth> {
     };
   }
 }
+
+/**
+ * Returns the current ioredis client connection status without triggering a connect.
+ */
+export function getRedisConnectionStatus(): Redis["status"] {
+  return getRedisClient().status;
+}
