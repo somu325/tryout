@@ -5,7 +5,8 @@
 import "server-only";
 import { ensureRedisConnected } from "./client";
 
-export const DEFAULT_CACHE_TTL_SECONDS = 300;
+// Default 10-minute TTL for food catalog and store menu cache entries
+export const DEFAULT_CACHE_TTL_SECONDS = 600;
 
 /**
  * Reads and deserializes a JSON value from Redis.
@@ -71,10 +72,14 @@ export async function cacheRemember<T>(
 }
 
 /**
- * Checks whether a key currently exists in Redis.
+ * Checks whether a key currently exists in Redis (fails safe to false).
  */
 export async function cacheExists(key: string): Promise<boolean> {
-  const redis = await ensureRedisConnected();
-  const count = await redis.exists(key);
-  return count > 0;
+  try {
+    const redis = await ensureRedisConnected();
+    const count = await redis.exists(key);
+    return count > 0;
+  } catch {
+    return false;
+  }
 }

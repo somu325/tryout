@@ -8,7 +8,8 @@ import { getEnv, getEnvConfigStatus } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import type { ServiceHealth } from "@/lib/types/common";
 
-const REDIS_MAX_RETRY_ATTEMPTS = 3;
+// Allow up to 5 reconnect attempts before backing off
+const REDIS_MAX_RETRY_ATTEMPTS = 5;
 
 declare global {
   var __appRedisClient: Redis | undefined;
@@ -110,8 +111,8 @@ export async function checkRedisHealth(): Promise<ServiceHealth> {
 }
 
 /**
- * Returns the current ioredis client connection status without triggering a connect.
+ * Returns a labeled Redis connection status string without triggering a connect.
  */
-export function getRedisConnectionStatus(): Redis["status"] {
-  return getRedisClient().status;
+export function getRedisConnectionStatus(): string {
+  return `redis:${getRedisClient().status}`;
 }

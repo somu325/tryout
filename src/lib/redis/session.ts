@@ -9,8 +9,8 @@ import { getEnv } from "@/lib/env";
 import type { SessionData } from "@/lib/types/common";
 import { cacheDelete, cacheGet, cacheSet } from "./cache";
 
-const SESSION_KEY_NAMESPACE = "session:";
-const SESSION_DEFAULT_ROLE = "learner";
+const SESSION_KEY_NAMESPACE = "cravehub:session:";
+const SESSION_DEFAULT_ROLE = "customer";
 
 function sessionRedisKey(sessionId: string): string {
   return `${SESSION_KEY_NAMESPACE}${sessionId}`;
@@ -125,6 +125,10 @@ export async function destroyCurrentSession(): Promise<void> {
  * Returns `true` when the current request has a valid, active session in Redis.
  */
 export async function hasActiveSession(): Promise<boolean> {
-  const session = await getCurrentSession();
-  return Boolean(session);
+  try {
+    const session = await getCurrentSession();
+    return Boolean(session);
+  } catch {
+    return false;
+  }
 }
