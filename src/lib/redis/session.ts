@@ -120,3 +120,11 @@ export async function destroyCurrentSession(): Promise<void> {
 
   cookieStore.delete(env.SESSION_COOKIE_NAME);
 }
+
+/**
+ * Returns `true` when the current request has a valid, active session in Redis.
+ */
+export async function hasActiveSession(): Promise<boolean> {
+  const session = await getCurrentSession();
+  return Boolean(session);
+}
