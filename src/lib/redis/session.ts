@@ -125,10 +125,6 @@ export async function destroyCurrentSession(): Promise<void> {
  * Returns `true` when the current request has a valid, active session in Redis.
  */
 export async function hasActiveSession(): Promise<boolean> {
-  try {
-    const session = await getCurrentSession();
-    return Boolean(session);
-  } catch {
-    return false;
-  }
+  const session = await getCurrentSession();
+  return session !== null && Boolean(session.id);
 }
