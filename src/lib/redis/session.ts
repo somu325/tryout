@@ -1,3 +1,7 @@
+/**
+ * Redis Session Store
+ * HMAC-signed HTTP-only cookie sessions backed by Redis TTL storage.
+ */
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
@@ -6,6 +10,7 @@ import type { SessionData } from "@/lib/types/common";
 import { cacheDelete, cacheGet, cacheSet } from "./cache";
 
 const SESSION_KEY_NAMESPACE = "session:";
+const SESSION_DEFAULT_ROLE = "learner";
 
 function sessionRedisKey(sessionId: string): string {
   return `${SESSION_KEY_NAMESPACE}${sessionId}`;
@@ -54,7 +59,7 @@ export async function createSession(input: {
   const session: SessionData = {
     id,
     userLabel: input.userLabel,
-    role: input.role ?? "learner",
+    role: input.role ?? SESSION_DEFAULT_ROLE,
     createdAt: now,
     lastSeenAt: now,
     metadata: input.metadata,

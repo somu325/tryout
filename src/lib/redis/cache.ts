@@ -1,5 +1,11 @@
+/**
+ * Redis Cache Helpers
+ * JSON serialization, TTL management, and cache-aside utilities.
+ */
 import "server-only";
 import { ensureRedisConnected } from "./client";
+
+export const DEFAULT_CACHE_TTL_SECONDS = 300;
 
 /**
  * Reads and deserializes a JSON value from Redis.

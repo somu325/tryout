@@ -1,8 +1,14 @@
+/**
+ * Redis Client Module
+ * Manages the HMR-safe singleton ioredis connection and health checks.
+ */
 import "server-only";
 import Redis, { type RedisOptions } from "ioredis";
 import { getEnv, getEnvConfigStatus } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import type { ServiceHealth } from "@/lib/types/common";
+
+const REDIS_MAX_RETRY_ATTEMPTS = 3;
 
 declare global {
   var __appRedisClient: Redis | undefined;
@@ -18,7 +24,7 @@ function buildRedisOptions(): RedisOptions {
     maxRetriesPerRequest: 2,
     enableReadyCheck: true,
     retryStrategy(times) {
-      if (times > 3) {
+      if (times > REDIS_MAX_RETRY_ATTEMPTS) {
         return null;
       }
       return Math.min(times * 200, 1000);
