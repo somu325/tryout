@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AppShell } from "@/components/layout/AppShell";
-import { getEnv } from "@/lib/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Next.js Full-Stack Template",
+  title: "CraveHub — Multi-Branch Food Ordering, Menus & Tracking",
   description:
-    "Production-grade Next.js TypeScript starter with SSR, XML generation, PostgreSQL pool, and Redis.",
+    "Explore branches, flagship restaurant stores (McDonald's, KFC, Domino's, Burger King, Taco Bell, Starbucks, Subway), menus, catalogs, offers, blogs, cart checkout, and live order tracking.",
 };
 
 export default function RootLayout({
@@ -15,13 +13,9 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const env = getEnv();
-
   return (
     <html lang="en">
-      <body className="antialiased">
-        <AppShell appName={env.APP_NAME}>{children}</AppShell>
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
